@@ -14,6 +14,7 @@ import { Route as BookingRouteImport } from './routes/booking'
 import { Route as ContactRouteImport } from './routes/contact'
 import { Route as DentistsRouteImport } from './routes/dentists'
 import { Route as ServicesRouteImport } from './routes/services'
+import { Route as ServicesIndexRouteImport } from './routes/services.index'
 import { Route as ServicesTeethWhiteningRouteImport } from './routes/services.teeth-whitening'
 
 const IndexRoute = IndexRouteImport.update({
@@ -41,6 +42,11 @@ const ServicesRoute = ServicesRouteImport.update({
   path: '/services',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ServicesIndexRoute = ServicesIndexRouteImport.update({
+  id: '/',
+  path: '/',
+  getParentRoute: () => ServicesRoute,
+} as any)
 const ServicesTeethWhiteningRoute = ServicesTeethWhiteningRouteImport.update({
   id: '/teeth-whitening',
   path: '/teeth-whitening',
@@ -54,14 +60,15 @@ export interface FileRoutesByFullPath {
   '/dentists': typeof DentistsRoute
   '/services': typeof ServicesRouteWithChildren
   '/services/teeth-whitening': typeof ServicesTeethWhiteningRoute
+  '/services/': typeof ServicesIndexRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/booking': typeof BookingRoute
   '/contact': typeof ContactRoute
   '/dentists': typeof DentistsRoute
-  '/services': typeof ServicesRouteWithChildren
   '/services/teeth-whitening': typeof ServicesTeethWhiteningRoute
+  '/services': typeof ServicesIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -71,6 +78,7 @@ export interface FileRoutesById {
   '/dentists': typeof DentistsRoute
   '/services': typeof ServicesRouteWithChildren
   '/services/teeth-whitening': typeof ServicesTeethWhiteningRoute
+  '/services/': typeof ServicesIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -81,14 +89,15 @@ export interface FileRouteTypes {
     | '/dentists'
     | '/services'
     | '/services/teeth-whitening'
+    | '/services/'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
     | '/booking'
     | '/contact'
     | '/dentists'
-    | '/services'
     | '/services/teeth-whitening'
+    | '/services'
   id:
     | '__root__'
     | '/'
@@ -97,6 +106,7 @@ export interface FileRouteTypes {
     | '/dentists'
     | '/services'
     | '/services/teeth-whitening'
+    | '/services/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -144,6 +154,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ServicesRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/services/': {
+      id: '/services/'
+      path: '/'
+      fullPath: '/services/'
+      preLoaderRoute: typeof ServicesIndexRouteImport
+      parentRoute: typeof ServicesRoute
+    }
     '/services/teeth-whitening': {
       id: '/services/teeth-whitening'
       path: '/teeth-whitening'
@@ -156,10 +173,12 @@ declare module '@tanstack/react-router' {
 
 interface ServicesRouteChildren {
   ServicesTeethWhiteningRoute: typeof ServicesTeethWhiteningRoute
+  ServicesIndexRoute: typeof ServicesIndexRoute
 }
 
 const ServicesRouteChildren: ServicesRouteChildren = {
   ServicesTeethWhiteningRoute: ServicesTeethWhiteningRoute,
+  ServicesIndexRoute: ServicesIndexRoute,
 }
 
 const ServicesRouteWithChildren = ServicesRoute._addFileChildren(
